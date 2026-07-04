@@ -1,0 +1,34 @@
+http:
+ host: "0.0.0.0"
+ port: "8081"
+ readTimeout: "30000"
+ path: "/account"
+ 
+
+ 
+smtp:
+ emails: "pviswanath9999@gmail.com,polubinathyadav@gmail.com,kiranmude8@gmail.com"
+ fromAddress: "pviswanath9999@gmail.com"
+ subject: "Data error from source amazon system"
+ 
+db:
+ host: "localhost"
+ port : "3306"
+ 
+usf:
+ retries: "3"
+ frequency: "60000" 
+ 
+ 
+ 
+ 
+
+
+ 
+   
+ 
+ 
+
+ 
+
+

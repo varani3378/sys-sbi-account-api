@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ftp="http://www.mulesoft.org/schema/mule/ftp" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/ftp http://www.mulesoft.org/schema/mule/ftp/current/mule-ftp.xsd">
+	<error-handler name="global-error-handlerError_Handler" doc:id="c2ab46be-25e5-48d5-8fb2-7fd901249c27" >
+		<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="781265ee-c353-42a4-abeb-2de1faad4aaa" type="ANY">
+			<logger level="INFO" doc:name="errorLogger" doc:id="20a80058-2ec6-45d8-9010-8dda8e119103" message="Data error occurred in the flow" />
+			<ee:transform doc:name="errorPayload" doc:id="719a635b-f28e-4b9a-a81a-89782abd8492" >
+				<ee:message />
+				<ee:variables >
+					<ee:set-variable resource="dwls/errorPayload.dwl" variableName="data" />
+				</ee:variables>
+			</ee:transform>
+		</on-error-propagate>
+	</error-handler>
+</mule>

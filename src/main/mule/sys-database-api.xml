@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<flow name="sys-database-apiFlow" doc:id="621d51de-4339-46a7-adbc-a574a8eaff13" >
+		<http:listener doc:name="Listener" doc:id="e9b4f8e9-c676-4b07-a414-a33d8db37ef1" config-ref="HTTP_Listener_config" path="${http.path}"/>
+		<logger level="INFO" doc:name="startLogger" doc:id="aff6e25f-a864-460f-8c89-87aa78dbddc7" message='"System api call started:" #[app.name]'/>
+		<ee:transform doc:name="inputData" doc:id="af3bb8a2-288d-4a79-83d2-78c29d3ebafd" >
+			<ee:message >
+			</ee:message>
+			<ee:variables >
+				<ee:set-variable variableName="path" ><![CDATA[attributes.queryParams.path]]></ee:set-variable>
+				<ee:set-variable variableName="originalPayload" ><![CDATA[payload]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<choice doc:name="Choice" doc:id="6ea7bc63-cafe-4d10-b78b-393d0c3d201a" >
+			<when expression='#[vars.path == "customer"]'>
+				<until-successful maxRetries="${usf.retries}" doc:name="Until Successful" doc:id="088779eb-6f69-4f9c-8d82-4b738f80748c" millisBetweenRetries="${usf.frequency}" >
+					<db:bulk-insert doc:name="Bulk insert" doc:id="894820ac-34cc-488c-b1a3-4772e404c0a0" config-ref="Database_Config" >
+						<db:sql ><![CDATA[INSERT INTO customerdata_database.customerdata (ID,First_Name,Last_Name,DOB,Gender,Marital_Status,Nationality,Email,Phone_Number,Address,PAN_Number,Aadhar_Number) VALUES(:ID,:First_Name,:Last_Name,:DOB,:Gender,:Marital_Status,:Nationality,:Email,:Phone_Number,:Address,:PAN_Number,:Aadhar_Number)]]></db:sql>
+					</db:bulk-insert>
+				</until-successful>
+			</when>
+			<otherwise >
+				<until-successful maxRetries="${usf.retries}" doc:name="Until Successful" doc:id="315c9f68-5816-469e-8832-2ffa90e8dcc5" millisBetweenRetries="${usf.frequency}" >
+					<db:bulk-insert doc:name="Bulk insert" doc:id="cf3ad9ea-2f98-4d67-9e51-f43c1d0587e5" config-ref="Database_Config" >
+						<db:sql ><![CDATA[INSERT INTO accountdata_database.accountdata (ID,Available_Balance,Transaction_Limit,Status,Created_Date,AnnualIncome,Nominee_Details,Credit_Score,Security_Question,Security_Answer) VALUES(:ID,:Available_Balance,:Transaction_Limit,:Status ,:Created_Date,:AnnualIncome,:Nominee_Details,:Credit_Score,:Security_Question,:Security_Answer)]]></db:sql>
+					</db:bulk-insert>
+				</until-successful>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="endLogger" doc:id="37a61c98-ddb5-4867-915e-27d1f59a0590" message='"system api call completed:" #[app.name]'/>
+		<error-handler ref="global-error-handlerError_Handler" />
+	</flow>
+</mule>
